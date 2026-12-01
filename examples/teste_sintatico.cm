@@ -1,0 +1,17 @@
+int fatorial(int n) {
+    if (n <= 1) {
+        return 1;
+    } else {
+        return n * fatorial(n - 1);
+    }
+}
+
+int numero;
+
+print("Digite um numero para calcular o fatorial: ");
+scan(numero);
+
+int resultado = fatorial(numero);
+
+print("Resultado do fatorial: ");
+print(resultado);

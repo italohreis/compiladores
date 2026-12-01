@@ -1,5 +1,5 @@
 import re
-from token import Token
+from .token import Token
 
 class LexicalAnalyzer:
     def __init__(self):
@@ -70,6 +70,7 @@ class LexicalAnalyzer:
 
     def analyze(self, code):
         tokens = []
+        linha = 1
 
         while code:
             match = None
@@ -78,29 +79,39 @@ class LexicalAnalyzer:
                 match = regex.match(code)
 
                 if match:
+                    valor = match.group(0)
+
+                    if token_type == 'NUMERO' and match.end() < len(code):
+                        proximo_caractere = code[match.end()]
+
+                        if proximo_caractere.isascii() and (
+                            proximo_caractere.isalpha() or proximo_caractere == '_'
+                        ):
+                            fim_identificador = match.end() + 1
+                            while fim_identificador < len(code):
+                                caractere = code[fim_identificador]
+                                if not (
+                                    caractere.isascii()
+                                    and (caractere.isalnum() or caractere == '_')
+                                ):
+                                    break
+                                fim_identificador += 1
+
+                            raise SyntaxError(
+                                f"Identificador inválido na linha {linha}: "
+                                f"{code[:fim_identificador]}"
+                            )
+
                     if token_type:
-                        tokens.append(Token(token_type, match.group(0)))
+                        tokens.append(Token(token_type, valor, linha))
+
+                    linha += valor.count('\n')
                     break
 
             if not match:
-                raise SyntaxError(f"Token inválido: {code[0]}")
+                raise SyntaxError(f"Token inválido na linha {linha}: {code[0]}")
 
             code = code[match.end():]
 
         return tokens
 
-
-def read_code_from_file(file_path):
-    with open(file_path, 'r', encoding='utf-8') as file:
-        return file.read()
-
-
-file_path = 'examples/teste.cm' 
-
-code = read_code_from_file(file_path)
-
-analyzer = LexicalAnalyzer()
-tokens = analyzer.analyze(code)
-
-for token in tokens:
-    print(token)
